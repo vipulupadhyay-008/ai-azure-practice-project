@@ -1,0 +1,5 @@
+streamlit
+Pillow
+azure-cognitiveservices-speech
+azure-cognitiveservices-vision-computervision
+msrest
