@@ -22,23 +22,23 @@ st.set_page_config(
 )
 
 # =========================================================
-# WARM ORGANIC CLAY CSS
+# WARM ORGANIC CLAY CSS  +  MOBILE NAV FIX
 # =========================================================
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600&display=swap');
 
     :root {
-        --cream: #FAF6EF;
+        --cream:      #FAF6EF;
         --warm-white: #F5EFE6;
-        --clay: #C1653A;
+        --clay:       #C1653A;
         --clay-light: #E8956D;
-        --clay-dark: #8B3E20;
-        --sage: #7A9E7E;
-        --sage-dark: #4E7553;
-        --sand: #D4B896;
-        --charcoal: #2C2C2C;
-        --mid-gray: #7A7068;
+        --clay-dark:  #8B3E20;
+        --sage:       #7A9E7E;
+        --sage-dark:  #4E7553;
+        --sand:       #D4B896;
+        --charcoal:   #2C2C2C;
+        --mid-gray:   #7A7068;
     }
 
     html, body, [class*="css"] {
@@ -56,12 +56,137 @@ st.markdown("""
 
     header, footer, [data-testid="stToolbar"] { display: none !important; }
 
-    /* ---- SIDEBAR ---- */
+    /* ══════════════════════════════════════════
+       DESKTOP SIDEBAR  (always visible ≥ 769 px)
+    ══════════════════════════════════════════ */
     [data-testid="stSidebar"] {
-        background-color: #F0E9DF;
-        border-right: 1px solid var(--sand);
+        background-color: #F0E9DF !important;
+        border-right: 1px solid var(--sand) !important;
+        min-width: 240px !important;
     }
 
+    /* Force sidebar open on desktop — override Streamlit's collapse button */
+    @media (min-width: 769px) {
+        [data-testid="stSidebar"] {
+            display: flex !important;
+            visibility: visible !important;
+            transform: none !important;
+            width: 240px !important;
+        }
+        [data-testid="collapsedControl"] {
+            display: none !important;
+        }
+        /* Hide the mobile top-nav on desktop */
+        .mobile-topnav { display: none !important; }
+    }
+
+    /* ══════════════════════════════════════════
+       MOBILE  (≤ 768 px)
+       Sidebar is hidden by Streamlit — we show
+       our own top-nav bar instead
+    ══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+        /* Hide the Streamlit sidebar completely on mobile */
+        [data-testid="stSidebar"],
+        [data-testid="collapsedControl"] {
+            display: none !important;
+        }
+
+        /* Show our custom mobile top-nav */
+        .mobile-topnav {
+            display: flex !important;
+        }
+
+        /* Give the main block some top padding so it clears the fixed nav */
+        .block-container {
+            padding-top: 90px !important;
+        }
+    }
+
+    /* ── Mobile top-nav bar ── */
+    .mobile-topnav {
+        display: none;                    /* hidden by default; shown via media query */
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 9999;
+        background: #F0E9DF;
+        border-bottom: 1px solid var(--sand);
+        padding: 10px 16px 8px 16px;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 2px 12px rgba(44,44,44,0.08);
+    }
+
+    .mobile-topnav-brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .mobile-logo {
+        font-family: 'Lora', serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--clay-dark);
+        line-height: 1;
+    }
+
+    .mobile-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(122,158,126,0.12);
+        border: 1px solid rgba(122,158,126,0.3);
+        border-radius: 50px;
+        padding: 4px 10px;
+        font-size: 11px;
+        color: var(--sage-dark);
+        font-weight: 600;
+    }
+
+    .mobile-dot {
+        width: 6px; height: 6px;
+        background: var(--sage-dark);
+        border-radius: 50%;
+        display: inline-block;
+        animation: breathe 2.5s ease-in-out infinite;
+    }
+
+    /* Pill nav buttons inside the top-bar */
+    .mobile-nav-pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .mobile-nav-pills::-webkit-scrollbar { display: none; }
+
+    .mobile-pill {
+        flex-shrink: 0;
+        background: #FFFFFF;
+        border: 1.5px solid var(--sand);
+        border-radius: 50px;
+        padding: 6px 14px;
+        font-family: 'Nunito', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--mid-gray);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .mobile-pill.active {
+        background: var(--clay);
+        border-color: var(--clay);
+        color: #FFFFFF;
+    }
+
+    /* ── Sidebar brand / label styling ── */
     .sidebar-brand {
         padding: 10px 0 25px 0;
         border-bottom: 1px solid var(--sand);
@@ -93,10 +218,8 @@ st.markdown("""
         font-weight: 600;
     }
 
-    /* ---- MAIN CONTENT ---- */
-    .page-header {
-        margin-bottom: 35px;
-    }
+    /* ── Page header ── */
+    .page-header { margin-bottom: 35px; }
 
     .page-eyebrow {
         font-size: 11px;
@@ -123,7 +246,7 @@ st.markdown("""
         font-family: 'Lora', serif;
     }
 
-    /* ---- CARDS ---- */
+    /* ── Cards ── */
     .organic-card {
         background: #FFFFFF;
         border: 1px solid #E8DDD0;
@@ -151,7 +274,7 @@ st.markdown("""
         border-bottom: 1.5px solid #F0E9DF;
     }
 
-    /* ---- OUTPUT BOX ---- */
+    /* ── Output box ── */
     .organic-output {
         background: var(--warm-white);
         border: 1.5px solid #E8DDD0;
@@ -182,7 +305,7 @@ st.markdown("""
         gap: 10px;
     }
 
-    /* ---- BUTTONS ---- */
+    /* ── Buttons ── */
     .stButton>button, .stDownloadButton>button {
         background: var(--clay) !important;
         color: #FFFFFF !important;
@@ -204,19 +327,19 @@ st.markdown("""
         box-shadow: 0 10px 25px rgba(139,62,32,0.3) !important;
     }
 
-    /* ---- FILE UPLOADER ---- */
+    /* ── File uploader ── */
     [data-testid="stFileUploadDropzone"] {
-        background-color: var(--warm-white);
-        border: 2px dashed var(--sand);
-        border-radius: 16px;
+        background-color: var(--warm-white) !important;
+        border: 2px dashed var(--sand) !important;
+        border-radius: 16px !important;
     }
 
     [data-testid="stFileUploadDropzone"]:hover {
-        border-color: var(--clay-light);
-        background-color: #FFF5EE;
+        border-color: var(--clay-light) !important;
+        background-color: #FFF5EE !important;
     }
 
-    /* ---- SELECTBOX (SIDEBAR NAV) ---- */
+    /* ── Selectbox (sidebar nav) ── */
     [data-testid="stSelectbox"] > div > div {
         background: #FFFFFF !important;
         border: 1.5px solid var(--sand) !important;
@@ -224,7 +347,7 @@ st.markdown("""
         color: var(--charcoal) !important;
     }
 
-    /* ---- METRICS ---- */
+    /* ── Metrics ── */
     [data-testid="stMetricValue"] {
         color: var(--clay-dark);
         font-family: 'Lora', serif;
@@ -238,7 +361,7 @@ st.markdown("""
         text-transform: uppercase;
     }
 
-    /* ---- TEXT AREA ---- */
+    /* ── Text area ── */
     .stTextArea textarea {
         background: var(--warm-white) !important;
         border: 1.5px solid #E8DDD0 !important;
@@ -253,7 +376,7 @@ st.markdown("""
         box-shadow: 0 0 0 3px rgba(193,101,58,0.1) !important;
     }
 
-    /* ---- STATUS PILL ---- */
+    /* ── Status pill (sidebar) ── */
     .status-pill {
         display: inline-flex;
         align-items: center;
@@ -277,8 +400,16 @@ st.markdown("""
 
     @keyframes breathe {
         0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.5; transform: scale(0.8); }
+        50%       { opacity: 0.5; transform: scale(0.8); }
     }
+
+    /* ── Layout ── */
+    .block-container {
+        padding-top: 24px !important;
+        padding-bottom: 48px !important;
+    }
+
+    audio { width: 100%; margin-top: 12px; border-radius: 50px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -286,9 +417,9 @@ st.markdown("""
 # AZURE CLIENT INITIALIZATION
 # =========================================================
 try:
-    endpoint = st.secrets["AZURE_ENDPOINT"]
-    api_key = st.secrets["AZURE_API_KEY"]
-    speech_key = st.secrets["AZURE_SPEECH_KEY"]
+    endpoint      = st.secrets["AZURE_ENDPOINT"]
+    api_key       = st.secrets["AZURE_API_KEY"]
+    speech_key    = st.secrets["AZURE_SPEECH_KEY"]
     speech_region = st.secrets["AZURE_SPEECH_REGION"]
 
     vision_client = ComputerVisionClient(
@@ -300,7 +431,44 @@ except Exception:
     st.stop()
 
 # =========================================================
-# SIDEBAR
+# SESSION STATE — shared nav between sidebar & mobile bar
+# =========================================================
+PAGES = ["🔍  Read Document", "🎧  Transcribe Audio", "🌱  Grow a Voice"]
+
+if "nav_page" not in st.session_state:
+    st.session_state.nav_page = PAGES[0]
+
+# ── Mobile query-param nav (pill clicks use ?page= in URL)
+qp = st.query_params.get("page", None)
+if qp and qp in PAGES:
+    st.session_state.nav_page = qp
+
+# =========================================================
+# MOBILE TOP-NAV  (HTML — visible only on small screens)
+# =========================================================
+def pill(label, active):
+    cls = "mobile-pill active" if active else "mobile-pill"
+    # Each pill links to ?page=<label> to trigger a rerun
+    return f'<a class="{cls}" href="?page={label}" target="_self">{label}</a>'
+
+pills_html = "".join(pill(p, p == st.session_state.nav_page) for p in PAGES)
+
+st.markdown(f"""
+<div class="mobile-topnav">
+    <div class="mobile-topnav-brand">
+        <span class="mobile-logo">Solstice AI</span>
+        <span class="mobile-status">
+            <span class="mobile-dot"></span> Azure Connected
+        </span>
+    </div>
+    <div class="mobile-nav-pills">
+        {pills_html}
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# =========================================================
+# DESKTOP SIDEBAR
 # =========================================================
 with st.sidebar:
     st.markdown("""
@@ -312,11 +480,17 @@ with st.sidebar:
 
     st.markdown('<div class="nav-label">Navigate</div>', unsafe_allow_html=True)
 
-    nav = st.selectbox(
+    # Sidebar selectbox kept in sync with session_state
+    sidebar_choice = st.selectbox(
         "Module",
-        ["🔍  Read Document", "🎧  Transcribe Audio", "🌱  Grow a Voice"],
+        PAGES,
+        index=PAGES.index(st.session_state.nav_page),
         label_visibility="collapsed"
     )
+    # Update session state when sidebar changes
+    if sidebar_choice != st.session_state.nav_page:
+        st.session_state.nav_page = sidebar_choice
+        st.rerun()
 
     st.markdown("<br>" * 3, unsafe_allow_html=True)
     st.markdown("""
@@ -324,6 +498,9 @@ with st.sidebar:
         <span class="dot-green"></span> Azure Connected
     </div>
     """, unsafe_allow_html=True)
+
+# Active page comes from session state (works for both sidebar & mobile)
+nav = st.session_state.nav_page
 
 # =========================================================
 # MODULE 1: OCR
@@ -344,7 +521,11 @@ if nav == "🔍  Read Document":
         st.markdown('<div class="card-eyebrow">Upload</div>', unsafe_allow_html=True)
         st.markdown('<div class="card-title">Your Document</div>', unsafe_allow_html=True)
 
-        image_file = st.file_uploader("Choose image", type=["png", "jpg", "jpeg", "bmp"], label_visibility="collapsed")
+        image_file = st.file_uploader(
+            "Choose image",
+            type=["png", "jpg", "jpeg", "bmp"],
+            label_visibility="collapsed"
+        )
 
         if image_file:
             st.image(image_file, use_container_width=True)
@@ -366,7 +547,7 @@ if nav == "🔍  Read Document":
             with st.spinner("Reading your document..."):
                 try:
                     response = vision_client.read_in_stream(io.BytesIO(image_file.read()), raw=True)
-                    op_id = response.headers["Operation-Location"].split("/")[-1]
+                    op_id    = response.headers["Operation-Location"].split("/")[-1]
 
                     while True:
                         result = vision_client.get_read_result(op_id)
@@ -388,7 +569,10 @@ if nav == "🔍  Read Document":
                 except Exception as e:
                     st.error(f"Something went wrong: {e}")
         else:
-            st.markdown('<div class="organic-output"><div class="empty-state">✦<br>Your extracted text will appear here</div></div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="organic-output"><div class="empty-state">✦<br>Your extracted text will appear here</div></div>',
+                unsafe_allow_html=True
+            )
 
         st.markdown('</div>', unsafe_allow_html=True)
 
@@ -408,7 +592,11 @@ elif nav == "🎧  Transcribe Audio":
     st.markdown('<div class="card-eyebrow">Upload</div>', unsafe_allow_html=True)
     st.markdown('<div class="card-title">Audio File</div>', unsafe_allow_html=True)
 
-    audio_file = st.file_uploader("Choose .wav file", type=["wav"], label_visibility="collapsed")
+    audio_file = st.file_uploader(
+        "Choose .wav file",
+        type=["wav"],
+        label_visibility="collapsed"
+    )
 
     if audio_file:
         st.audio(audio_file)
@@ -426,18 +614,21 @@ elif nav == "🎧  Transcribe Audio":
 
                 try:
                     speech_config = speechsdk.SpeechConfig(subscription=speech_key, region=speech_region)
-                    audio_config = speechsdk.audio.AudioConfig(filename=tmp_path)
-                    recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)
-                    stt_result = recognizer.recognize_once()
+                    audio_config  = speechsdk.audio.AudioConfig(filename=tmp_path)
+                    recognizer    = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)
+                    stt_result    = recognizer.recognize_once()
 
                     if stt_result.reason == speechsdk.ResultReason.RecognizedSpeech:
                         st.markdown("<br>", unsafe_allow_html=True)
                         st.markdown('<div class="card-eyebrow">Transcript</div>', unsafe_allow_html=True)
-                        st.markdown(f'<div class="organic-output" style="height:auto;min-height:120px;">{stt_result.text}</div>', unsafe_allow_html=True)
+                        st.markdown(
+                            f'<div class="organic-output" style="height:auto;min-height:120px;">{stt_result.text}</div>',
+                            unsafe_allow_html=True
+                        )
                         st.markdown("<br>", unsafe_allow_html=True)
                         st.download_button("Save Transcript ↓", stt_result.text, file_name="solstice_transcript.txt")
                     else:
-                        st.error("Couldn't recognize speech — please try a clearer audio file.")
+                        st.error("Couldn't recognise speech — please try a clearer audio file.")
                 except Exception as e:
                     st.error(f"Error: {e}")
 
@@ -462,9 +653,14 @@ else:
         st.markdown('<div class="card-eyebrow">Text Input</div>', unsafe_allow_html=True)
         st.markdown('<div class="card-title">What should be spoken?</div>', unsafe_allow_html=True)
 
-        user_text = st.text_area("Enter text:", height=220, label_visibility="collapsed", placeholder="Write anything here...")
+        user_text  = st.text_area(
+            "Enter text:",
+            height=220,
+            label_visibility="collapsed",
+            placeholder="Write anything here..."
+        )
         st.markdown("<br>", unsafe_allow_html=True)
-        synth_btn = st.button("Create Audio ✦")
+        synth_btn  = st.button("Create Audio ✦")
 
         st.markdown('</div>', unsafe_allow_html=True)
 
@@ -478,9 +674,10 @@ else:
                 try:
                     speech_config = speechsdk.SpeechConfig(subscription=speech_key, region=speech_region)
                     speech_config.speech_synthesis_voice_name = "en-US-JennyNeural"
+
                     out_filename = "solstice_voice.wav"
                     audio_config = speechsdk.audio.AudioOutputConfig(filename=out_filename)
-                    synthesizer = speechsdk.SpeechSynthesizer(speech_config=speech_config, audio_config=audio_config)
+                    synthesizer  = speechsdk.SpeechSynthesizer(speech_config=speech_config, audio_config=audio_config)
                     synthesizer.speak_text_async(user_text).get()
 
                     audio_data = open(out_filename, "rb").read()
@@ -494,6 +691,9 @@ else:
         elif synth_btn:
             st.warning("Please write some text first.")
         else:
-            st.markdown('<div class="organic-output" style="height:220px;"><div class="empty-state">✦<br>Your audio will appear here</div></div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="organic-output" style="height:220px;"><div class="empty-state">✦<br>Your audio will appear here</div></div>',
+                unsafe_allow_html=True
+            )
 
         st.markdown('</div>', unsafe_allow_html=True)
